@@ -89,7 +89,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python-version: ["3.9", "3.12"]
+        python-version: ["3.9", "3.12", "3.14"]
         # ubuntu-latest (26.04) has no Python 3.9 build; keep testing 3.9 on
         # 24.04 for as long as the README promises 3.9 support.
         exclude:
