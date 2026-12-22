@@ -6048,6 +6048,107 @@
         "display": "2560x1440 at 150 %",
         "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
       }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "vortex",
+      "expect": "present",
+      "point": [
+        187,
+        386
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "website",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "wabbajack",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_highlighted_100.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_highlighted_100",
+        "resolution": "706x500",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "1366x768 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, button still highlighted after a click, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
     }
   ]
 }

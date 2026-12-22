@@ -19,6 +19,7 @@ They are listed in `../cases.json` with `meta.source == "real"`.
 | `vortex_2.12.0_dialog_100.png` | Vortex 2.12.0 on a Windows 11 PC | "Download mod" dialog of a real collection at 100 % | found |
 | `vortex_2.12.0_dialog_125.png` | same | the dialog at 125 % | found |
 | `vortex_2.12.0_dialog_150.png` | same | the dialog at 150 % | found |
+| `vortex_2.12.0_highlighted_100.png` | same, on a second monitor | the dialog with the button still highlighted after a click, at 100 % | found |
 | `website_live_100.png` | nexusmods.com in Chrome 158, 2026-12-22 | the "Slow download" / "Fast download" cards at 100 % | found |
 | `website_live_125.png` | same | the cards at 125 % | found |
 | `website_live_150.png` | same | the cards at 150 % | found |

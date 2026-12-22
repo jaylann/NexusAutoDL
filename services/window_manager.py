@@ -18,6 +18,10 @@ logger = get_logger(__name__)
 # How long a freshly launched browser may take to show its window.
 BROWSER_WINDOW_TIMEOUT = 10.0
 
+# Vortex redraws itself for the scaling of the monitor it was moved to. A
+# button found before that is no longer there when the click arrives.
+WINDOW_SETTLE_SECONDS = 2.0
+
 
 class WindowManager:
     """Manages window positioning and browser launching."""
@@ -154,6 +158,7 @@ class WindowManager:
         targets = [f for f in secondaries if scanned is None or f in scanned]
         if targets:
             self._place_window(vortex_handle, targets[0])
+            time.sleep(WINDOW_SETTLE_SECONDS)
             logger.info("Vortex positioned successfully")
         else:
             self._raise_window(vortex_handle)

@@ -18,6 +18,7 @@ pytestmark = pytest.mark.skipif(IS_WINDOWS, reason="asserts on the mock win32 ba
 @pytest.fixture(autouse=True)
 def _windows_mode(monkeypatch: pytest.MonkeyPatch):
     monkeypatch.setattr(wm_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(wm_module, "WINDOW_SETTLE_SECONDS", 0)
     mock_win32.reset()
     yield
     mock_win32.reset()
@@ -32,6 +33,20 @@ def test_position_vortex_moves_to_first_secondary() -> None:
     manager.position_vortex()
     # Secondary is the monitor left of primary; window covers it fully.
     assert mock_win32.state.windows["Vortex"] == (-1920, 0, 0, 1080)
+
+
+def test_vortex_may_settle_after_it_was_moved(monkeypatch: pytest.MonkeyPatch) -> None:
+    # On issue #23's monitors (150 % and 100 %) the first click went to where
+    # the button was before Vortex redrew itself for the other scaling.
+    waits: list[tuple[float, tuple[int, int, int, int]]] = []
+    monkeypatch.setattr(wm_module, "WINDOW_SETTLE_SECONDS", 2.0)
+    monkeypatch.setattr(
+        wm_module.time,
+        "sleep",
+        lambda s: waits.append((s, mock_win32.state.windows["Vortex"])),
+    )
+    _manager("left_of_primary").position_vortex()
+    assert waits == [(2.0, (-1920, 0, 0, 1080))]
 
 
 def test_position_vortex_single_monitor_leaves_window_alone() -> None:

@@ -31,6 +31,11 @@ VORTEX_WEB_RETRY_LIMIT = 3  # Attempts before falling back to Vortex search
 # Scans to wait for the old site's "click here" link (--legacy) before moving
 # on. Today's site starts the download itself and never shows it.
 CLICK_DIALOG_RETRY_LIMIT = 5
+# After "Slow download" the site counts down five seconds, then hands the file
+# to Vortex, which only then asks for the next mod. Until that point Vortex
+# still shows the mod just clicked; on its own monitor it is visible all the
+# time and every mod was clicked, and opened in the browser, twice.
+DOWNLOAD_START_SECONDS = 8.0
 
 
 class Scanner:
@@ -375,6 +380,7 @@ class Scanner:
 
         vortex_found: bool = False
         web_clicked: bool = False
+        web_clicked_at: float | None = None
         click_dialog_waits: int = 0
         iteration: int = 0
 
@@ -391,7 +397,15 @@ class Scanner:
                 # State machine
                 if not vortex_found and self.config.vortex:
                     self.status.state = ScanState.WAITING_FOR_VORTEX
-                    if self._handle_vortex_state(frames, iteration):
+                    if (
+                        web_clicked_at is not None
+                        and time.monotonic() - web_clicked_at < DOWNLOAD_START_SECONDS
+                    ):
+                        self.status.current_action = (
+                            "Waiting for the download to start..."
+                        )
+                        self._update_status()
+                    elif self._handle_vortex_state(frames, iteration):
                         vortex_found = True
                         self.status.state = ScanState.VORTEX_CLICKED
                         self._update_status()
@@ -432,6 +446,7 @@ class Scanner:
 
                     if clicked:
                         web_clicked = True
+                        web_clicked_at = time.monotonic()
                     else:
                         reset_to_vortex = self._handle_web_retry()
                         if reset_to_vortex and self.config.vortex:

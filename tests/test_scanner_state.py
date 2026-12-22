@@ -42,6 +42,7 @@ def make_scanner(monkeypatch: pytest.MonkeyPatch):
     ]
     mock_win32.configure(windows={"Vortex": (100, 100, 1820, 980)})
     monkeypatch.setattr(wm_module, "IS_WINDOWS", True)
+    monkeypatch.setattr(scanner_module, "DOWNLOAD_START_SECONDS", 0)
     monkeypatch.setattr(
         scanner_module,
         "ScreenCapture",
@@ -90,6 +91,38 @@ def test_web_retry_falls_back_to_vortex_search(make_scanner) -> None:
     assert scanner.status.clicks_count == 1
     assert scanner.status.web_retry_count == 0
     assert scanner.status.state == ScanState.WAITING_FOR_VORTEX
+
+
+def test_a_mod_is_not_clicked_again_while_its_download_starts(
+    make_scanner, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # Vortex on its own monitor keeps showing the mod until the site's
+    # countdown is over; it was clicked a second time in between.
+    now = [100.0]
+    monkeypatch.setattr(scanner_module, "DOWNLOAD_START_SECONDS", 8.0)
+    monkeypatch.setattr(scanner_module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(
+        scanner_module.time, "sleep", lambda s: now.__setitem__(0, now[0] + 2.0)
+    )
+    scanner, stub = make_scanner(vortex=True)
+    stub.responses[ButtonType.VORTEX] = _detection(ButtonType.VORTEX)
+    stub.responses[ButtonType.WEBSITE] = _detection(ButtonType.WEBSITE)
+    clicks: list[tuple[float, ButtonType]] = []
+    monkeypatch.setattr(
+        scanner,
+        "_click_detection",
+        lambda d, frame: clicks.append((now[0], d.button_type)) or True,
+    )
+
+    scanner.scan_loop(max_iterations=8)
+
+    assert [b for _, b in clicks] == [
+        ButtonType.VORTEX,
+        ButtonType.WEBSITE,
+        ButtonType.VORTEX,
+        ButtonType.WEBSITE,
+    ]
+    assert clicks[2][0] - clicks[1][0] == 8.0
 
 
 def test_vortex_is_raised_when_the_web_button_is_missing(make_scanner) -> None:

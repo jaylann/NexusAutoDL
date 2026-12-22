@@ -12,6 +12,12 @@ from utils.platform import IS_WINDOWS, send_input_mouse, win32api, win32con
 
 logger = get_logger(__name__)
 
+# How long the cursor stays on the target before it goes back. Moved away at
+# once, Vortex never sees it leave and keeps the button highlighted; the next
+# search then looks for the plain button in vain (with --min-matches 10 or
+# more). Shows only where nothing covers Vortex afterwards: on its own monitor.
+CURSOR_RESTORE_DELAY = 0.2
+
 
 class ClickController:
     """Performs validated mouse clicks in virtual-desktop coordinates."""
@@ -68,6 +74,7 @@ class ClickController:
         logger.info(f"Clicked at {target}")
 
         if self.restore_cursor and original_pos:
+            time.sleep(CURSOR_RESTORE_DELAY)
             win32api.SetCursorPos(original_pos)
         return True
 

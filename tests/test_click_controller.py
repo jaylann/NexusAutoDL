@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import pytest
 
+from services import click_controller as click_module
 from services.click_controller import ClickController
 from services.geometry import VirtualDesktop
 from tests.test_geometry import LAYOUTS
@@ -43,6 +44,24 @@ def test_click_on_negative_origin_monitor() -> None:
         ("mouse", LEFTUP, (-1000, 500)),
     ]
     # Cursor restored after the click.
+    assert mock_win32.state.cursor == (7, 9)
+
+
+def test_the_cursor_stays_on_the_button_before_it_goes_back(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # Moved away in the same instant, Vortex never sees it leave and keeps the
+    # button highlighted for the next search.
+    waits: list[tuple[float, tuple[int, int]]] = []
+    monkeypatch.setattr(
+        click_module.time, "sleep", lambda s: waits.append((s, mock_win32.state.cursor))
+    )
+    controller = _controller("single")
+    mock_win32.configure(cursor=(7, 9))
+
+    assert controller.click(100, 200, delay=0)
+
+    assert waits == [(click_module.CURSOR_RESTORE_DELAY, (100, 200))]
     assert mock_win32.state.cursor == (7, 9)
 
 
