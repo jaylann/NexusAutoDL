@@ -107,6 +107,7 @@ def validate_assets() -> list[str]:
         "VortexDownloadButtonNew.png",
         "VortexDownloadButtonLegacy100.png",
         "WebsiteDownloadButtonNew.png",
+        "StandardDownloadButton.png",
     ]
 
     assets_path = Path("assets")

@@ -183,6 +183,7 @@ class ButtonDetector:
             "vortex_new": "VortexDownloadButtonNew.png",
             "vortex_legacy_100": "VortexDownloadButtonLegacy100.png",
             "web_new": "WebsiteDownloadButtonNew.png",
+            "standard_download": "StandardDownloadButton.png",
         }
 
         def read_rgb(path: Path) -> npt.NDArray[np.uint8]:
@@ -238,6 +239,7 @@ class ButtonDetector:
             ButtonType.CLICK: (("default", assets.click_img),),
             ButtonType.UNDERSTOOD: (("default", assets.understood_img),),
             ButtonType.STAGING: (("default", assets.staging_img),),
+            ButtonType.STANDARD_DOWNLOAD: (("default", assets.standard_download_img),),
         }
         templates: dict[ButtonType, list[TemplateCandidate]] = {}
         for button_type, named_images in pictures.items():
