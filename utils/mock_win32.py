@@ -40,6 +40,8 @@ class MockDisplayState:
     # Real display mode per monitor index, where it differs from the reported
     # rect: what a process sees when Windows scales its coordinates.
     display_modes: dict[int, tuple[int, int]] = field(default_factory=dict)
+    # Titles of the windows raised so far, the front one last.
+    raised: list[str] = field(default_factory=list)
 
     def title_for_handle(self, hwnd: int) -> str | None:
         titles = list(self.windows)
@@ -68,6 +70,7 @@ def configure(
     state.cursor = cursor
     state.events = []
     state.display_modes = dict(display_modes or {})
+    state.raised = []
 
 
 def reset() -> None:
@@ -167,6 +170,8 @@ class MockWin32GUI:
             if flags & MockWin32Con.SWP_NOMOVE:
                 x, y = left, top
             state.windows[title] = (x, y, x + w, y + h)
+            if after == MockWin32Con.HWND_TOPMOST:
+                state.raised.append(title)
         logger.debug(f"[MOCK] SetWindowPos: hwnd={hwnd} pos=({x},{y}) size=({w},{h})")
 
 
@@ -179,6 +184,9 @@ class MockWin32Con:
     SWP_NOSIZE = 0x0001
     SWP_NOMOVE = 0x0002
     SWP_NOZORDER = 0x0004
+    SWP_NOACTIVATE = 0x0010
+    HWND_TOPMOST = -1
+    HWND_NOTOPMOST = -2
 
 
 class MockUserDLL:

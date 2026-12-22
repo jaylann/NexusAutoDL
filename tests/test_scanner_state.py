@@ -92,6 +92,20 @@ def test_web_retry_falls_back_to_vortex_search(make_scanner) -> None:
     assert scanner.status.state == ScanState.WAITING_FOR_VORTEX
 
 
+def test_vortex_is_raised_when_the_web_button_is_missing(make_scanner) -> None:
+    # On one monitor the browser is still in front at that point and hides the
+    # button the app goes back to look for.
+    scanner, stub = make_scanner(vortex=True)
+    stub.responses[ButtonType.VORTEX] = _detection(ButtonType.VORTEX)
+    mock_win32.state.raised.clear()  # set-up raises it once
+
+    scanner.scan_loop(max_iterations=4)
+    assert mock_win32.state.raised == []
+
+    scanner.scan_loop(max_iterations=5)
+    assert mock_win32.state.raised == ["Vortex"]
+
+
 def test_vortex_waits_when_window_missing(make_scanner) -> None:
     mock_win32.configure(windows={})  # no Vortex window at all
     scanner, stub = make_scanner(vortex=True)

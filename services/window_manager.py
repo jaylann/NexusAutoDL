@@ -15,6 +15,9 @@ from utils.platform import IS_WINDOWS, user32, win32api, win32con, win32gui
 
 logger = get_logger(__name__)
 
+# How long a freshly launched browser may take to show its window.
+BROWSER_WINDOW_TIMEOUT = 10.0
+
 
 class WindowManager:
     """Manages window positioning and browser launching."""
@@ -49,6 +52,40 @@ class WindowManager:
         )
         user32.ShowWindow(handle, 3)  # SW_MAXIMIZE
 
+    def _raise_window(self, handle: int) -> None:
+        """Put a window above all others without giving it the keyboard focus.
+
+        Windows refuses SetForegroundWindow from a background process, and the
+        app only needs the window to be visible: making it topmost for a moment
+        reorders it without asking for the focus.
+        """
+        for position in (win32con.HWND_TOPMOST, win32con.HWND_NOTOPMOST):
+            win32gui.SetWindowPos(
+                handle,
+                position,
+                0,
+                0,
+                0,
+                0,
+                win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE,
+            )
+
+    def raise_vortex(self) -> None:
+        """Bring Vortex in front of the browser when they may share a monitor.
+
+        With several monitors Vortex sits on its own one and stays visible.
+        On a shared one the browser covers the button the app looks for next.
+        """
+        vortex_handle: int = user32.FindWindowW(None, "Vortex")
+        if vortex_handle == 0:
+            return
+        try:
+            self._raise_window(vortex_handle)
+        # Windows refuses this for a window running as administrator. The scan
+        # goes on: the user can still bring Vortex to the front.
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Could not bring Vortex to the front: {exc}")
+
     def launch_browser(self, browser: BrowserType) -> None:
         """
         Launch and position browser on the primary monitor.
@@ -74,10 +111,16 @@ class WindowManager:
 
         logger.info(f"Launching {browser.value}")
         subprocess.Popen(commands[browser], shell=True)
-        time.sleep(0.4)
 
+        # Wait for the window itself: one that opens after Vortex was raised
+        # would cover it again.
         window_name: str = window_names[browser]
+        deadline = time.monotonic() + BROWSER_WINDOW_TIMEOUT
+        time.sleep(0.4)
         h_browser: int = user32.FindWindowW(None, window_name)
+        while h_browser == 0 and time.monotonic() < deadline:
+            time.sleep(0.2)
+            h_browser = user32.FindWindowW(None, window_name)
 
         if h_browser == 0:
             logger.warning(f"Could not find {browser.value} window")
@@ -90,6 +133,9 @@ class WindowManager:
 
     def position_vortex(self, scanned: list[MonitorFrame] | None = None) -> None:
         """Position Vortex on the first secondary monitor that is scanned.
+
+        Without one it stays where it is and is only brought to the front, so
+        that a browser on the same monitor does not cover it.
 
         Args:
             scanned: Monitors the app captures; all of them when None. With
@@ -109,9 +155,10 @@ class WindowManager:
         if targets:
             self._place_window(vortex_handle, targets[0])
             logger.info("Vortex positioned successfully")
-        elif secondaries:
+        else:
+            self._raise_window(vortex_handle)
             logger.info(
-                "Vortex left where it is: no secondary monitor is being scanned"
+                "Vortex brought to the front: no secondary monitor is being scanned"
             )
 
     def position_window_by_title(self, title_substr: str) -> None:

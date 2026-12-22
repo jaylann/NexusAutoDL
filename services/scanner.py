@@ -435,6 +435,9 @@ class Scanner:
                     else:
                         reset_to_vortex = self._handle_web_retry()
                         if reset_to_vortex and self.config.vortex:
+                            # The browser is still in front; on a shared
+                            # monitor it hides the button searched for next.
+                            self.window_manager.raise_vortex()
                             vortex_found = False
                             web_clicked = False
                             self.status.state = ScanState.WAITING_FOR_VORTEX

@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import pytest
 
-from models import Monitor
+from models import BrowserType, Monitor
 from services import window_manager as wm_module
 from services.geometry import VirtualDesktop
 from services.window_manager import WindowManager
@@ -39,6 +39,44 @@ def test_position_vortex_single_monitor_leaves_window_alone() -> None:
     manager = _manager("single")
     manager.position_vortex()
     assert mock_win32.state.windows == before
+
+
+def test_vortex_ends_up_in_front_of_the_browser_on_one_monitor(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    # --vortex --browser on one monitor: the blank browser window opened over
+    # Vortex and the app searched it for Vortex's button forever. The window
+    # also takes a moment to exist, and must not open after Vortex was raised.
+    now = [0.0]
+
+    def sleep(seconds: float) -> None:
+        now[0] += seconds
+        if now[0] >= 3.0 and "about:blank - Google Chrome" not in windows:
+            windows["about:blank - Google Chrome"] = (0, 0, 1920, 1080)
+            mock_win32.state.raised.append("about:blank - Google Chrome")
+
+    mock_win32.configure(windows={"Vortex": (0, 0, 1920, 1080)})
+    windows = mock_win32.state.windows
+    monkeypatch.setattr(wm_module.subprocess, "Popen", lambda *a, **k: None)
+    monkeypatch.setattr(wm_module.time, "sleep", sleep)
+    monkeypatch.setattr(wm_module.time, "monotonic", lambda: now[0])
+
+    manager = _manager("single")
+    manager.launch_browser(BrowserType.CHROME)
+    manager.position_vortex()
+
+    assert mock_win32.state.raised == ["about:blank - Google Chrome", "Vortex"]
+    assert windows["Vortex"] == (0, 0, 1920, 1080)
+
+
+def test_raise_vortex_survives_a_refusal(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Vortex running as administrator: Windows denies the call. It happens in
+    # the scan loop, where an exception would end the run.
+    def refuse(*args: object) -> None:
+        raise OSError("Access is denied.")
+
+    monkeypatch.setattr(wm_module.win32gui, "SetWindowPos", refuse)
+    _manager("single").raise_vortex()
 
 
 def test_position_vortex_missing_window_is_noop() -> None:
