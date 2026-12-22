@@ -43,8 +43,13 @@ MIN_INLIER_RATIO = 0.2
 # starts like the label fits perfectly and looks right where it overlaps: the
 # dialog holding Vortex's "Download manually" button is titled "Download mod",
 # and its "Download m" was accepted as the button. Such a fit covers under half
-# of the label (0.46 and 0.24 on the real screenshots from issue #13), while
-# true fits measure >= 0.67 across the benchmark.
+# of the label (0.46 and 0.24 on the real screenshots from issue #13).
+#
+# A true fit can fall short too. Which keypoints SIFT finds depends on where
+# the search box starts, to the pixel: on Vortex 2.12.0 at 150 % half of all
+# window positions left matches on 0.49 of the label only, and the button was
+# never clicked. Below this share a fit therefore has to pass the label check
+# (LABEL_NCC_THRESHOLD) as well instead of being thrown out.
 MIN_INLIER_SPAN = 0.6
 
 # Transform acceptance gates. Buttons only translate and uniformly scale (DPI),
@@ -607,14 +612,6 @@ class ButtonDetector:
             )
             return None
 
-        span = self._inlier_span(template, inlier_pts)
-        if span < MIN_INLIER_SPAN:
-            logger.debug(
-                f"{button_type}: rejected fit covering {span:.2f} of the label "
-                f"width (need {MIN_INLIER_SPAN})"
-            )
-            return None
-
         validated = self._validate_transform(transform)
         if validated is None:
             logger.debug(f"{button_type}: rejected implausible transform")
@@ -650,6 +647,20 @@ class ButtonDetector:
                 f"{ends_score:.2f} (need {END_NCC_THRESHOLD})"
             )
             return None
+
+        # Matches on part of the label only: the text may merely start like it,
+        # so the label itself has to be there in full.
+        span = self._inlier_span(template, inlier_pts)
+        if span < MIN_INLIER_SPAN:
+            label_score = self._best_label_score(template, scene_gray, cx, cy, scale)
+            if label_score is None or label_score < LABEL_NCC_THRESHOLD:
+                logger.debug(
+                    f"{button_type}: rejected fit covering {span:.2f} of the label "
+                    f"width (need {MIN_INLIER_SPAN}), label scored "
+                    f"{-1.0 if label_score is None else label_score:.2f} "
+                    f"(need {LABEL_NCC_THRESHOLD})"
+                )
+                return None
 
         confidence = min(
             1.0, 0.6 * min(inliers / (2 * min_inliers), 1.0) + 0.4 * inlier_ratio

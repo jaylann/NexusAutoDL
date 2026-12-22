@@ -19,7 +19,7 @@ from tests._generate_synthetic import (
     half_painted_window,
     label_prefix_scene,
 )
-from tests.harness import ASSETS_PATH, read_rgb
+from tests.harness import ASSETS_PATH, FIXTURES_DIR, read_rgb
 
 
 def _affine(scale: float, rotation_deg: float, tx: float = 0.0, ty: float = 0.0):
@@ -313,3 +313,31 @@ class TestPerFrameCaching:
         away = BoundingBox(x1=0, y1=0, x2=300, y2=200)
         assert detector.detect(img, ButtonType.VORTEX, bbox=away) is None
         assert counting.calls == 2
+
+
+@pytest.mark.parametrize("offset", [(0, 0), (1, 0), (0, 1), (1, 1)])
+@pytest.mark.parametrize(
+    ("image", "button_type", "point"),
+    [
+        ("vortex_2.12.0_dialog_150.png", ButtonType.VORTEX, (282, 584)),
+        ("vortex_2.10.1_dialog_125.png", ButtonType.VORTEX, (230, 475)),
+        ("website_live_125.png", ButtonType.WEBSITE, (243, 523)),
+    ],
+)
+def test_real_button_is_found_wherever_the_search_box_starts(
+    detector: ButtonDetector,
+    image: str,
+    button_type: ButtonType,
+    point: tuple[int, int],
+    offset: tuple[int, int],
+) -> None:
+    # SIFT works on halved images, so the keypoints it finds change with the
+    # search box's first pixel, which follows the window's position. Vortex
+    # 2.12.0 at 150 % was missed on every other row.
+    img = read_rgb(FIXTURES_DIR / "real" / image)
+    height, width = img.shape[:2]
+    box = BoundingBox(x1=offset[0], y1=offset[1], x2=width, y2=height)
+    result = detector.detect(img, button_type, bbox=box)
+    assert result is not None
+    assert abs(result.x - point[0]) <= 4
+    assert abs(result.y - point[1]) <= 4

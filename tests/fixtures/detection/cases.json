@@ -5427,6 +5427,627 @@
           550
         ]
       ]
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "vortex",
+      "expect": "present",
+      "point": [
+        188,
+        380
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "website",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "wabbajack",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_100.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_100",
+        "resolution": "708x493",
+        "scale": 1.0,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "vortex",
+      "expect": "present",
+      "point": [
+        235,
+        482
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "website",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "wabbajack",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_125.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_125",
+        "resolution": "884x624",
+        "scale": 1.25,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "vortex",
+      "expect": "present",
+      "point": [
+        282,
+        584
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "website",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "wabbajack",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/vortex_2.12.0_dialog_150.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "vortex_2.12.0_dialog_150",
+        "resolution": "1064x752",
+        "scale": 1.5,
+        "app": "vortex",
+        "app_version": "2.12.0",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "Vortex 2.12.0 on a Windows 11 PC with a real collection, cropped to the dialog, mod name and author blanked (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "vortex",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "website",
+      "expect": "present",
+      "point": [
+        204,
+        410
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "wabbajack",
+      "expect": "present",
+      "point": [
+        204,
+        410
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_100.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_100",
+        "resolution": "772x484",
+        "scale": 1.0,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 100 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "vortex",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "website",
+      "expect": "present",
+      "point": [
+        243,
+        523
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "wabbajack",
+      "expect": "present",
+      "point": [
+        243,
+        523
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_125.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_125",
+        "resolution": "942x600",
+        "scale": 1.25,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 125 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "vortex",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "website",
+      "expect": "present",
+      "point": [
+        286,
+        622
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "wabbajack",
+      "expect": "present",
+      "point": [
+        286,
+        622
+      ],
+      "tolerance_px": 6,
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "click",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "understood",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
+    },
+    {
+      "image": "real/website_live_150.png",
+      "button_type": "staging",
+      "expect": "absent",
+      "meta": {
+        "source": "real",
+        "variant": "website_live_150",
+        "resolution": "1120x712",
+        "scale": 1.5,
+        "app": "nexusmods.com",
+        "app_version": "2026-12-22",
+        "ui_generation": "new",
+        "display": "2560x1440 at 150 %",
+        "origin": "file page of a mod in Chrome 158 on a Windows 11 PC, free account, cropped to the download cards (2026-12-22)"
+      }
     }
   ]
 }
