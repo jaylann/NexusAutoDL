@@ -187,7 +187,24 @@ cut the button out of a frame that shows it. Those cuts become additional pictur
 
 Record answers here as the spikes settle them:
 
-- [ ] Vortex accepts a stub game folder? Which game?
+- [x] Vortex accepts a stub game folder? Which game? Yes (2026-12-22, Vortex
+      2.12.0): Skyrim Special Edition with an empty `SkyrimSE.exe` and an empty
+      `Data` folder. Set it with Vortex closed, one value per call:
+      `Vortex.exe --set 'settings.gameMode.discovered.skyrimse.path="C:\\e2e\\stub"'`,
+      then *Add game*. Collections install; Vortex warns about the game version.
+- [x] Does the Vortex flow work on one monitor? Yes, at 100, 125 and 150 %
+      (2026-12-22, 2560x1440, collections of 2-4 mods, one Vortex click and one
+      website click per mod, plus one Vortex click for the retry after the
+      endorsement reminder). `run_e2e.py --flow vortex` itself was not used:
+      the app was started by hand once Vortex asked for the first mod.
+- [x] What stops a fresh browser profile? The cookie banner, Chrome's "Open
+      Vortex?" prompt (tick *Always allow*) and, now and then, the site's
+      "Endorsement reminder" over the download page. The app gets past the last
+      one by going back to Vortex and opening the page again.
+- [x] Started over SSH? Not directly: an SSH session has no desktop. A scheduled
+      task with an interactive logon runs in the logged-in session.
+- [x] Smart App Control (Windows 11) blocks unsigned Python builds, for example
+      the ones `uv` downloads. python.org's are signed.
 - [ ] Which pinned Vortex versions still log in and download? Which show which dialog?
 - [ ] Does pinning Wabbajack survive its start-up update?
 - [ ] Reliable way to reset a collection between runs (`reset` command in targets.toml)?

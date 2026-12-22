@@ -97,6 +97,13 @@ python main.py
 **Note:** Without `--vortex`, the tool only detects Website and Wabbajack download buttons. It won't look for Vortex buttons or handle Vortex dialogs.
 
 #### With Vortex Mod Manager
+
+**Before the first run**, download one mod by hand. The browser asks once
+whether nexusmods.com may open Vortex; tick *Always allow* and confirm. The
+prompt belongs to the browser and NexusAutoDL does not click it, so a run stops
+there after the first mod. A cookie banner over the page has to be answered by
+hand too.
+
 Enable Vortex integration with Chrome:
 
 ```bash
@@ -120,6 +127,8 @@ python main.py --vortex --browser chrome --force-primary
 ```
 
 **What it does:**
+- Opens the browser, then puts Vortex in front of it: on one monitor they share
+  the screen, and Vortex comes back by itself after every download
 - Scans the primary monitor only, so keep both Vortex and the browser on it
   (with more than one monitor, Vortex is left where it is instead of being
   moved to a secondary)
