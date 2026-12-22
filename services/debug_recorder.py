@@ -4,6 +4,7 @@ Debug frame recording utilities.
 
 from __future__ import annotations
 
+import re
 from pathlib import Path
 
 import cv2
@@ -15,6 +16,10 @@ from utils.constants import DEFAULT_DEBUG_HEIGHT, DEFAULT_DEBUG_WIDTH
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
+
+# The names record() gives its files. Only these are ever deleted: the folder is
+# the user's choice, and "frame_0001.png" is what video tools call their stills.
+_FRAME_NAME = re.compile(r"frame_\d{6,}_\w+\.png")
 
 
 class DebugRecorder:
@@ -57,23 +62,28 @@ class DebugRecorder:
         self._prune_old_frames()
 
     def _prune_old_frames(self) -> None:
-        """Keep only the newest recorder-owned ``frame_*.png`` files."""
+        """Delete all but the newest ``max_frames`` files this class wrote.
+
+        Never raises for a file: someone may be clearing the folder while the
+        app runs, and an exception here would end the scan.
+        """
         if not self.output_dir:
             return
 
-        frames = [
-            path
-            for path in self.output_dir.glob("frame_*.png")
-            if path.is_file() and not path.is_symlink()
-        ]
-        frames.sort(key=lambda path: (path.stat().st_mtime, path.name))
-        excess = len(frames) - self.max_frames
-        if excess <= 0:
-            return
-
-        for path in frames[:excess]:
+        frames: list[tuple[float, str, Path]] = []
+        for path in self.output_dir.glob("frame_*.png"):
+            if not _FRAME_NAME.fullmatch(path.name):
+                continue
             try:
-                path.unlink()
+                if path.is_file() and not path.is_symlink():
+                    frames.append((path.stat().st_mtime, path.name, path))
+            except OSError:
+                continue  # gone since it was listed
+        frames.sort()
+
+        for _, _, path in frames[: max(len(frames) - self.max_frames, 0)]:
+            try:
+                path.unlink(missing_ok=True)
             except OSError as exc:
                 logger.warning(f"Could not delete old debug frame {path}: {exc}")
 
