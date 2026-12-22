@@ -77,8 +77,9 @@ _DEFAULT_PREP: dict[str, str] = {
     "website": "Wait until the mod page shows the slow-download button.",
     "wabbajack": (
         "In Wabbajack, open the modlist from targets.toml, set the install and "
-        "download folders, and start the install. Continue once Wabbajack shows "
-        "its Nexus download page."
+        "download folders, and start the install. At 'Manual download 1 of ...' "
+        "tick 'Open the next one automatically', set the watched folder to the "
+        "browser's download folder and press 'Open page'."
     ),
 }
 

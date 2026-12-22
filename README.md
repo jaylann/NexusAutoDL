@@ -47,6 +47,18 @@
 
 ---
 
+### Tested With
+
+Real downloads with a free Nexus account on Windows 11, on 2026-12-22:
+
+| Flow | Versions |
+|---|---|
+| Vortex collection | Vortex 2.12.0 with Chrome 158 and Firefox 162 |
+| Wabbajack modlist, download part | Wabbajack 4.3.2.2 with Chrome 158 |
+| Single file from the website | Chrome 158 |
+
+---
+
 ## 🔧 Installation
 
 ### 1. Clone the Repository
@@ -103,6 +115,10 @@ whether nexusmods.com may open Vortex; tick *Always allow* and confirm. The
 prompt belongs to the browser and NexusAutoDL does not click it, so a run stops
 there after the first mod. A cookie banner over the page has to be answered by
 hand too.
+
+Vortex opens mod pages in the default browser of Windows. `--browser` starts and
+places a browser but doesn't change that, so with `--browser firefox` make
+Firefox the default browser first.
 
 When you add a collection, switch off *Install mods during collection
 downloads*. Some mods bring an installer with choices only you can make; its
@@ -170,11 +186,21 @@ works as is.
 python main.py --window-title "Wabbajack" --force-primary
 ```
 
+**Before you start** (Wabbajack 4.3): with a free Nexus account, Wabbajack opens
+each mod's page in your normal browser and waits for the file.
+
+1. Start the install and wait for "Manual download 1 of ...".
+2. Tick *Open the next one automatically*, otherwise the run ends after the
+   first file.
+3. Check that Wabbajack watches the folder your browser saves to (*Change
+   folder*), and that the browser saves without asking.
+4. Press *Open page*, then start NexusAutoDL.
+
 **What it does:**
-- Brings Wabbajack window to foreground
-- Detects Wabbajack-specific download buttons
-- Monitors primary display
-- Handles Wabbajack download flow
+- Clicks "Slow download" on every page Wabbajack opens
+- Monitors the primary display
+- Leaves the browser tabs open
+- Does not get past the prompt the site shows for files over 500 MB (see #20)
 
 **Best for:** Wabbajack modlist installations
 

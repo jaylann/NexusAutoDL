@@ -212,8 +212,28 @@ Record answers here as the spikes settle them:
       the ones `uv` downloads. python.org's are signed.
 - [ ] Which pinned Vortex versions still log in and download? Which show which dialog?
 - [ ] Does pinning Wabbajack survive its start-up update?
-- [ ] Reliable way to reset a collection between runs (`reset` command in targets.toml)?
-- [ ] Wabbajack needs the base game installed before it downloads?
+- [x] Does the Vortex flow work with Firefox? Yes (2026-12-22, Firefox 162, a
+      collection of 3 mods). Firefox has to be the default browser of Windows,
+      because Vortex opens pages there. It asks once whether the site may open
+      Vortex ("Always allow"), like Chrome.
+- [x] Does the Wabbajack flow work? Yes, the download part (2026-12-22,
+      Wabbajack 4.3.2.2, "Lost in Space" for No Man's Sky, 5 files in a minute,
+      one click each, then stopped before the install). Wabbajack 4.3 has no
+      browser of its own any more: it opens the default browser and watches its
+      download folder.
+- [x] Wabbajack needs the base game installed? It checks for it before anything
+      else ("Game installed" in its preflight). The test used an installed game,
+      so what happens without one is still open.
+- [x] When does Vortex have a download? The browser hands it the link when the
+      site's countdown ends, and Vortex comes to the front in the same moment,
+      also when another window was in front.
+- [x] Files over 500 MB: the website asks "Standard download" or "Resumable
+      download" after the click on "Slow download". Links Vortex opens
+      (`&nmm=1`) skip that question.
+- [x] Reset a collection between runs? Close Vortex, run
+      `Vortex.exe --del persistent.downloads.files` and
+      `Vortex.exe --del persistent.mods.<game>`, empty the download and staging
+      folders and start it again. Vortex then shows "External Changes" once.
 - [ ] Virtual Display Driver works in this Hyper-V VM without GPU partitioning? (If the
       monitors don't appear, check `C:\VirtualDisplayDriver` and the driver's `<gpu>`
       setting.)
