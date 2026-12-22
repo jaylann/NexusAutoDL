@@ -17,6 +17,9 @@ class AppConfig(BaseModel):
     debug_frame_dir: Optional[str] = None
     force_primary: bool = False
     window_title: Optional[str] = None
+    # Leave the mod pages Vortex opened in the browser, instead of closing each
+    # one once Vortex has its download.
+    keep_tabs: bool = False
 
     # Detection parameters
     min_matches: int = Field(default=8, ge=1)

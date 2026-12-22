@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import subprocess
 import time
+from typing import NamedTuple
 
 from models import BoundingBox, BrowserType, Monitor
 from services.geometry import MonitorFrame, VirtualDesktop
@@ -21,6 +22,23 @@ BROWSER_WINDOW_TIMEOUT = 10.0
 # Vortex redraws itself for the scaling of the monitor it was moved to. A
 # button found before that is no longer there when the click arrives.
 WINDOW_SETTLE_SECONDS = 2.0
+
+# Every page of the site ends its title like this, before the browser's name.
+NEXUS_PAGE_TITLE = "Nexus - Mods and Community"
+# Window classes of the browsers: Chrome, Edge and other Chromium ones, Firefox.
+BROWSER_WINDOW_CLASSES = ("Chrome_WidgetWin_1", "MozillaWindowClass")
+CLOSE_TIMEOUT_MS = 2000
+# From WinUser.h; pywin32's win32con lacks both. Browsers close their front tab
+# on this command, the one a keyboard's "Close" key sends.
+WM_APPCOMMAND = 0x0319
+APPCOMMAND_CLOSE = 31
+
+
+class BrowserTab(NamedTuple):
+    """A browser window and the title it had, which is its front tab's."""
+
+    handle: int
+    title: str
 
 
 class WindowManager:
@@ -89,6 +107,53 @@ class WindowManager:
         # goes on: the user can still bring Vortex to the front.
         except Exception as exc:  # noqa: BLE001
             logger.warning(f"Could not bring Vortex to the front: {exc}")
+
+    def nexus_tab_at(self, x: int, y: int) -> BrowserTab | None:
+        """The browser tab that shows a Nexus Mods page at a point, if one does."""
+        try:
+            handle: int = win32gui.GetAncestor(
+                win32gui.WindowFromPoint((x, y)), win32con.GA_ROOT
+            )
+            window_class: str = win32gui.GetClassName(handle)
+            title: str = win32gui.GetWindowText(handle)
+        # The window can go away between these calls. Then its tab just stays.
+        except Exception as exc:  # noqa: BLE001
+            logger.debug(f"No window to read at ({x}, {y}): {exc}")
+            return None
+        if window_class not in BROWSER_WINDOW_CLASSES:
+            return None
+        return BrowserTab(handle, title) if NEXUS_PAGE_TITLE in title else None
+
+    def vortex_has_focus(self) -> bool:
+        """Whether Vortex is the window in front."""
+        vortex_handle: int = user32.FindWindowW(None, "Vortex")
+        return vortex_handle != 0 and vortex_handle == win32gui.GetForegroundWindow()
+
+    def close_tab(self, tab: BrowserTab) -> bool:
+        """Close a tab if its window still shows it.
+
+        The close command goes to that one window. Ctrl+W would go to whatever
+        has the focus, which by then is Vortex or something the user opened.
+
+        Returns:
+            True if the browser took the command
+        """
+        try:
+            if win32gui.GetWindowText(tab.handle) != tab.title:
+                return False
+            win32gui.SendMessageTimeout(
+                tab.handle,
+                WM_APPCOMMAND,
+                tab.handle,
+                APPCOMMAND_CLOSE << 16,
+                win32con.SMTO_ABORTIFHUNG,
+                CLOSE_TIMEOUT_MS,
+            )
+        # A browser that hangs, or closed in this moment, is no reason to stop.
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Could not close the browser tab: {exc}")
+            return False
+        return True
 
     def launch_browser(self, browser: BrowserType) -> None:
         """

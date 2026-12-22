@@ -73,6 +73,12 @@ EXIT_COORDINATES_SCALED = 2
     help="Stop after this many minutes without a click; 0 never stops (default: 60)",
 )
 @click.option(
+    "--keep-tabs",
+    is_flag=True,
+    default=False,
+    help="Keep the browser tabs of downloaded mods open (Vortex mode closes them)",
+)
+@click.option(
     "--simulate",
     is_flag=True,
     default=False,
@@ -95,6 +101,7 @@ def main(
     ratio: float,
     click_delay: float,
     idle_timeout: float,
+    keep_tabs: bool,
     simulate: bool,
     debug_frame_dir: str | None,
 ) -> None:
@@ -137,6 +144,7 @@ def main(
         ratio_threshold=ratio,
         click_delay=click_delay,
         idle_timeout=idle_timeout,
+        keep_tabs=keep_tabs,
     )
 
     logger.debug(f"Configuration: {config}")
