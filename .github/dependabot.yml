@@ -7,6 +7,9 @@ updates:
     groups:
       python-deps:
         patterns: ["*"]
+    # Leave a range alone while it allows the new release. Raising every minimum
+    # would shut out older Pythons for nothing (numpy 2.5 needs 3.12).
+    versioning-strategy: increase-if-necessary
     open-pull-requests-limit: 5
 
   - package-ecosystem: "github-actions"
