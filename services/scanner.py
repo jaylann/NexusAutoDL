@@ -23,7 +23,7 @@ from services.click_controller import ClickController
 from services.debug_recorder import DebugRecorder
 from services.geometry import MonitorFrame, compute_search_bbox
 from services.screen_capture import CapturedFrame, ScreenCapture
-from services.window_manager import WindowManager
+from services.window_manager import BrowserTab, WindowManager
 from utils.logger import get_logger
 
 logger = get_logger(__name__)
@@ -37,6 +37,9 @@ CLICK_DIALOG_RETRY_LIMIT = 5
 # still shows the mod just clicked; on its own monitor it is visible all the
 # time and every mod was clicked, and opened in the browser, twice.
 DOWNLOAD_START_SECONDS = 8.0
+# The countdown itself. Vortex coming to the front earlier than that is the
+# user's doing and does not mean that it has the download.
+COUNTDOWN_SECONDS = 5.0
 
 
 class Scanner:
@@ -76,6 +79,8 @@ class Scanner:
         # The idle timeout counts from here: scan start, then every click.
         self._active_since = time.monotonic()
         self._last_click: datetime | None = None
+        # The mod page last clicked and when, until its tab is closed.
+        self._open_tab: tuple[BrowserTab, float] | None = None
 
         # Setup windows if needed
         self._setup_windows()
@@ -280,11 +285,44 @@ class Scanner:
                     iteration,
                     f"m{captured.frame.index}_web_{button_type.value}",
                 )
+                # Looked up first: the click may change what is on screen.
+                tab = self._tab_to_close(detection, captured.frame)
                 if self._click_detection(detection, captured.frame):
                     self.status.web_retry_count = 0
+                    self._open_tab = (tab, time.monotonic()) if tab else None
                     return True
 
         return None
+
+    def _tab_to_close(
+        self, detection: DetectionResult, frame: MonitorFrame
+    ) -> BrowserTab | None:
+        """The mod page about to be clicked, if its tab is to be closed later."""
+        if not self.config.vortex or self.config.keep_tabs:
+            return None
+        return self.window_manager.nexus_tab_at(
+            *frame.to_virtual(detection.x, detection.y)
+        )
+
+    def _close_finished_tab(self) -> None:
+        """Close the last mod's page once Vortex has taken over its download.
+
+        The browser is in front after the click. When the countdown is over the
+        site hands the link to Vortex, and Vortex comes to the front with it.
+        """
+        if self._open_tab is None:
+            return
+        tab, clicked_at = self._open_tab
+        if (
+            time.monotonic() - clicked_at < COUNTDOWN_SECONDS
+            or not self.window_manager.vortex_has_focus()
+        ):
+            return
+        self._open_tab = None
+        if self.window_manager.close_tab(tab):
+            logger.info("Closed the browser tab of the downloaded mod")
+        else:
+            logger.info("Left the mod's browser tab open: it is not in front any more")
 
     def _handle_web_retry(self) -> bool:
         """
@@ -424,6 +462,10 @@ class Scanner:
                     break
                 iteration += 1
 
+                # Before anything is clicked in Vortex, which would bring it to
+                # the front as well.
+                self._close_finished_tab()
+
                 # Capture every monitor; each handler checks the frames it
                 # cares about, so windows may live on any monitor.
                 frames = self.screen_capture.capture_frames()
@@ -441,6 +483,9 @@ class Scanner:
                         self._update_status()
                     elif self._handle_vortex_state(frames, iteration):
                         vortex_found = True
+                        # From here on Vortex in front says nothing about the
+                        # mod before.
+                        self._open_tab = None
                         self.status.state = ScanState.VORTEX_CLICKED
                         self._update_status()
 

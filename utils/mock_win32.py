@@ -42,6 +42,9 @@ class MockDisplayState:
     display_modes: dict[int, tuple[int, int]] = field(default_factory=dict)
     # Titles of the windows raised so far, the front one last.
     raised: list[str] = field(default_factory=list)
+    # Title of the window with the focus, and the window class per title.
+    foreground: str = ""
+    classes: dict[str, str] = field(default_factory=dict)
 
     def title_for_handle(self, hwnd: int) -> str | None:
         titles = list(self.windows)
@@ -71,6 +74,8 @@ def configure(
     state.events = []
     state.display_modes = dict(display_modes or {})
     state.raised = []
+    state.foreground = ""
+    state.classes = {}
 
 
 def reset() -> None:
@@ -147,6 +152,34 @@ class MockWin32GUI:
         return state.title_for_handle(hwnd) or ""
 
     @staticmethod
+    def GetClassName(hwnd: int) -> str:
+        return state.classes.get(state.title_for_handle(hwnd) or "", "")
+
+    @staticmethod
+    def GetForegroundWindow() -> int:
+        return state.handle_for_title(state.foreground)
+
+    @staticmethod
+    def WindowFromPoint(point: tuple[int, int]) -> int:
+        # The window listed last is on top.
+        for title in reversed(state.windows):
+            left, top, right, bottom = state.windows[title]
+            if left <= point[0] < right and top <= point[1] < bottom:
+                return state.handle_for_title(title)
+        return 0
+
+    @staticmethod
+    def GetAncestor(hwnd: int, flags: int) -> int:
+        return hwnd
+
+    @staticmethod
+    def SendMessageTimeout(
+        hwnd: int, message: int, wparam: int, lparam: int, flags: int, timeout: int
+    ) -> tuple[int, int]:
+        state.events.append(("message", state.title_for_handle(hwnd), message, lparam))
+        return 1, 1
+
+    @staticmethod
     def IsWindowVisible(hwnd: int) -> bool:
         return True
 
@@ -187,6 +220,8 @@ class MockWin32Con:
     SWP_NOACTIVATE = 0x0010
     HWND_TOPMOST = -1
     HWND_NOTOPMOST = -2
+    GA_ROOT = 2
+    SMTO_ABORTIFHUNG = 0x0002
 
 
 class MockUserDLL:

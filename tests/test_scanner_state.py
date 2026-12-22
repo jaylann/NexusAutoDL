@@ -271,3 +271,134 @@ def test_idle_timeout_zero_never_stops(make_scanner, minutes) -> None:
     scanner.scan_loop(max_iterations=200)
 
     assert minutes[0] == 200
+
+
+PAGE = "Some Mod at Skyrim Special Edition Nexus - Mods and Community - Google Chrome"
+CLOSE_TAB = ("message", PAGE, wm_module.WM_APPCOMMAND, wm_module.APPCOMMAND_CLOSE << 16)
+
+
+@pytest.fixture()
+def seconds(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """A clock that only moves between two scans, by two seconds."""
+    now = [100.0]
+    monkeypatch.setattr(scanner_module.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(
+        scanner_module.time,
+        "sleep",
+        lambda s: now.__setitem__(0, now[0] + (2.0 if s == 0.1 else 0.0)),
+    )
+    monkeypatch.setattr(scanner_module, "DOWNLOAD_START_SECONDS", 8.0)
+    return now
+
+
+def _browser_over_vortex(cls: str = "Chrome_WidgetWin_1", title: str = PAGE) -> None:
+    mock_win32.configure(
+        windows={"Vortex": (100, 100, 1820, 980), title: (100, 100, 1820, 980)}
+    )
+    mock_win32.state.classes[title] = cls
+    mock_win32.state.foreground = title
+
+
+def _messages() -> list[tuple]:
+    return [e for e in mock_win32.state.events if e[0] == "message"]
+
+
+def _click_page(scanner, stub, monkeypatch) -> None:
+    """One mod: Vortex, then the website. Clicks take no time on this clock."""
+    monkeypatch.setattr(scanner.click_controller, "click", lambda x, y: True)
+    stub.responses[ButtonType.VORTEX] = _detection(ButtonType.VORTEX)
+    stub.responses[ButtonType.WEBSITE] = _detection(ButtonType.WEBSITE)
+    scanner.scan_loop(max_iterations=2)
+    stub.responses.clear()
+
+
+def test_the_tab_is_closed_once_vortex_has_the_download(
+    make_scanner, seconds, monkeypatch
+) -> None:
+    scanner, stub = make_scanner(vortex=True)
+    _browser_over_vortex()
+    _click_page(scanner, stub, monkeypatch)
+    clicked_at = seconds[0] - 2
+
+    # Still counting down, and the browser is in front.
+    scanner._close_finished_tab()
+    seconds[0] = clicked_at + 6
+    scanner._close_finished_tab()
+    assert _messages() == []
+
+    mock_win32.state.foreground = "Vortex"
+    scanner._close_finished_tab()
+    scanner._close_finished_tab()
+    assert _messages() == [CLOSE_TAB]
+
+
+def test_vortex_in_front_during_the_countdown_does_not_close_the_tab(
+    make_scanner, seconds, monkeypatch
+) -> None:
+    # The user looked at Vortex: the site has not handed over the link yet.
+    scanner, stub = make_scanner(vortex=True)
+    _browser_over_vortex()
+    _click_page(scanner, stub, monkeypatch)
+    mock_win32.state.foreground = "Vortex"
+
+    seconds[0] += 1
+    scanner._close_finished_tab()
+
+    assert _messages() == []
+
+
+def test_a_tab_the_user_switched_away_from_stays_open(
+    make_scanner, seconds, monkeypatch
+) -> None:
+    scanner, stub = make_scanner(vortex=True)
+    _browser_over_vortex()
+    _click_page(scanner, stub, monkeypatch)
+    windows = mock_win32.state.windows
+    mock_win32.state.windows = {
+        ("Online banking - Google Chrome" if title == PAGE else title): rect
+        for title, rect in windows.items()
+    }
+    mock_win32.state.foreground = "Vortex"
+    seconds[0] += 6
+
+    scanner._close_finished_tab()
+
+    assert _messages() == []
+    assert scanner._open_tab is None
+
+
+@pytest.mark.parametrize(
+    ("config", "cls", "title"),
+    [
+        ({"vortex": True, "keep_tabs": True}, "Chrome_WidgetWin_1", PAGE),
+        ({"vortex": False}, "Chrome_WidgetWin_1", PAGE),
+        # Not a browser, and a browser that shows something else.
+        ({"vortex": True}, "Notepad", PAGE),
+        ({"vortex": True}, "MozillaWindowClass", "Inbox - Mozilla Firefox"),
+    ],
+)
+def test_no_tab_is_remembered(make_scanner, monkeypatch, config, cls, title) -> None:
+    scanner, stub = make_scanner(**config)
+    _browser_over_vortex(cls, title)
+    _click_page(scanner, stub, monkeypatch)
+
+    assert scanner.status.clicks_count >= 1
+    assert scanner._open_tab is None
+
+
+def test_the_next_click_in_vortex_forgets_the_tab(
+    make_scanner, seconds, monkeypatch
+) -> None:
+    # Vortex never came to the front by itself. After the app clicks in it, it
+    # is in front anyway, which must not count as the sign.
+    scanner, stub = make_scanner(vortex=True)
+    _browser_over_vortex()
+    _click_page(scanner, stub, monkeypatch)
+    assert scanner._open_tab is not None
+    stub.responses[ButtonType.VORTEX] = _detection(ButtonType.VORTEX)
+
+    seconds[0] += 10
+    scanner.scan_loop(max_iterations=1)
+
+    assert scanner._open_tab is None
+    assert _messages() == []
