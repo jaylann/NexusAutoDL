@@ -67,6 +67,12 @@ EXIT_COORDINATES_SCALED = 2
     help="Delay between scan iterations in seconds (default: 2.0)",
 )
 @click.option(
+    "--idle-timeout",
+    type=click.FloatRange(min=0),
+    default=60.0,
+    help="Stop after this many minutes without a click; 0 never stops (default: 60)",
+)
+@click.option(
     "--simulate",
     is_flag=True,
     default=False,
@@ -88,6 +94,7 @@ def main(
     min_matches: int,
     ratio: float,
     click_delay: float,
+    idle_timeout: float,
     simulate: bool,
     debug_frame_dir: str | None,
 ) -> None:
@@ -129,6 +136,7 @@ def main(
         min_matches=min_matches,
         ratio_threshold=ratio,
         click_delay=click_delay,
+        idle_timeout=idle_timeout,
     )
 
     logger.debug(f"Configuration: {config}")

@@ -17,7 +17,7 @@ from utils.logger import get_logger
 
 logger = get_logger(__name__)
 
-# The names record() gives its files. Only these are ever deleted: the folder is
+# The names _write() gives its files. Only these are ever deleted: the folder is
 # the user's choice, and "frame_0001.png" is what video tools call their stills.
 _FRAME_NAME = re.compile(r"frame_\d{6,}_\w+\.png")
 
@@ -49,11 +49,21 @@ class DebugRecorder:
 
         annotated: NDArray[uint8] = image.copy()
         self._draw_detection_box(annotated, detection, label)
-        filename: str = f"frame_{iteration:06d}_{label}.png"
-        output_path: Path = self.output_dir / filename
+        self._write(annotated, iteration, label)
+
+    def record_plain(self, image: NDArray[uint8], iteration: int, label: str) -> None:
+        """Save a frame as captured, for a moment when nothing was detected."""
+        if self.output_dir:
+            self._write(image, iteration, label)
+
+    def _write(self, image: NDArray[uint8], iteration: int, label: str) -> None:
+        """Write one RGB frame and drop the oldest beyond the limit."""
+        if not self.output_dir:
+            return
+        output_path: Path = self.output_dir / f"frame_{iteration:06d}_{label}.png"
         written = cv2.imwrite(
             str(output_path),
-            cv2.cvtColor(annotated, cv2.COLOR_RGB2BGR),
+            cv2.cvtColor(image, cv2.COLOR_RGB2BGR),
         )
         if not written:
             logger.warning(f"Could not write debug frame to {output_path}")
