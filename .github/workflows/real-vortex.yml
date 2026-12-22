@@ -67,9 +67,9 @@ jobs:
             args: "--in-process-gpu"
             dotnet6: true
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
 
@@ -127,7 +127,7 @@ jobs:
       # without the frames.
       - name: Upload results
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: results-vortex-${{ matrix.vortex }}-at-${{ matrix.scale }}
           path: |
@@ -138,7 +138,7 @@ jobs:
 
       - name: Upload frames and logs
         if: always()
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: real-vortex-${{ matrix.vortex }}-at-${{ matrix.scale }}
           path: artifacts/
