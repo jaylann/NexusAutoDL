@@ -264,8 +264,9 @@ python main.py --vortex --browser chrome
 | `--min-matches` | int | 8 | Minimum SIFT feature matches for the Vortex button (the website, Wabbajack and dialog buttons use a fixed 6) |
 | `--ratio` | float | 0.75 | Lowe ratio test threshold for SIFT matching (0.0-1.0) |
 | `--click-delay` | float | 2.0 | Seconds to wait between scan loop iterations |
+| `--idle-timeout` | float | 60 | Stop after this many minutes without a click and log when the last one was. `0` never stops. With `--debug-frame-dir`, a last screenshot shows what was on screen. |
 | `--simulate` | flag | False | Run in simulation mode without actual clicking (safe mode) |
-| `--debug-frame-dir` | path | None | Directory path to save annotated debug screenshots |
+| `--debug-frame-dir` | path | None | Directory path to save annotated debug screenshots (the newest 100 are kept) |
 
 ### Get Complete Help
 

@@ -24,3 +24,6 @@ class AppConfig(BaseModel):
     click_delay: float = Field(default=2.0, ge=0.1)
     retry_delay: float = Field(default=1.0, ge=0.1)
     wabbajack_retry_limit: int = Field(default=5, ge=1)
+
+    # Minutes without a click after which the scan ends; 0 never ends it.
+    idle_timeout: float = Field(default=60.0, ge=0.0)

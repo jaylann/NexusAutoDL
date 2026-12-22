@@ -219,3 +219,55 @@ def test_legacy_mode_does_not_wait_forever_for_the_click_here_link(
     assert stub.calls.count(ButtonType.CLICK) == scanner_module.CLICK_DIALOG_RETRY_LIMIT
     assert scanner.status.clicks_count >= 3
     assert [c for c in stub.calls if c is ButtonType.VORTEX][1:] != []
+
+
+@pytest.fixture()
+def minutes(monkeypatch: pytest.MonkeyPatch) -> list[float]:
+    """A clock on which every wait between two scans takes one minute."""
+    now = [0.0]
+    monkeypatch.setattr(scanner_module.time, "monotonic", lambda: now[0] * 60)
+    monkeypatch.setattr(
+        scanner_module.time, "sleep", lambda _s: now.__setitem__(0, now[0] + 1)
+    )
+    return now
+
+
+def test_the_scan_stops_after_the_idle_timeout(make_scanner, minutes, tmp_path) -> None:
+    scanner, _stub = make_scanner(
+        vortex=False, idle_timeout=5, debug_frame_dir=str(tmp_path)
+    )
+
+    scanner.scan_loop(max_iterations=50)
+
+    assert minutes[0] == 5
+    assert scanner.status.state == ScanState.IDLE
+    assert [p.name for p in tmp_path.iterdir()] == ["frame_000006_m0_idle_timeout.png"]
+
+
+def test_a_click_restarts_the_idle_timeout(make_scanner, minutes, monkeypatch) -> None:
+    scanner, stub = make_scanner(vortex=False, idle_timeout=5)
+    found = _detection(ButtonType.WEBSITE)
+    # The button is there once, three minutes in.
+    monkeypatch.setattr(
+        stub,
+        "detect",
+        lambda img, kind, **kw: (
+            found if minutes[0] == 3 and kind is ButtonType.WEBSITE else None
+        ),
+    )
+
+    scanner.scan_loop(max_iterations=50)
+
+    assert scanner.status.clicks_count == 1
+    # Pressing the button waits twice, two minutes on this clock, and the
+    # timeout counts from the moment the click is done.
+    assert minutes[0] == 3 + 2 + 5
+    assert scanner.status.state == ScanState.IDLE
+
+
+def test_idle_timeout_zero_never_stops(make_scanner, minutes) -> None:
+    scanner, _stub = make_scanner(vortex=False, idle_timeout=0)
+
+    scanner.scan_loop(max_iterations=200)
+
+    assert minutes[0] == 200

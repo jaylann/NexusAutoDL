@@ -5,6 +5,7 @@ Main scanning orchestrator with state machine.
 from __future__ import annotations
 
 import time
+from datetime import datetime
 from pathlib import Path
 from typing import Callable
 
@@ -72,6 +73,9 @@ class Scanner:
         # Initialize status
         self.status = ScanStatus(current_action="Initialized")
         self._warned_vortex_unscanned = False
+        # The idle timeout counts from here: scan start, then every click.
+        self._active_since = time.monotonic()
+        self._last_click: datetime | None = None
 
         # Setup windows if needed
         self._setup_windows()
@@ -125,6 +129,8 @@ class Scanner:
         if not self.click_controller.click(virtual_x, virtual_y):
             return False
 
+        self._active_since = time.monotonic()
+        self._last_click = datetime.now().astimezone()
         self.status.clicks_count += 1
         self.status.detections.append(detection)
         self._update_status()
@@ -364,9 +370,36 @@ class Scanner:
 
         return False
 
+    def _idle_timeout_reached(self) -> bool:
+        """Whether no click happened for the configured time (0 = no limit)."""
+        limit = self.config.idle_timeout * 60
+        return limit > 0 and time.monotonic() - self._active_since >= limit
+
+    def _stop_idle(self, frames: list[CapturedFrame], iteration: int) -> None:
+        """Say why the scan ends and keep a picture of what was on screen."""
+        for captured in frames:
+            self.debug_recorder.record_plain(
+                captured.image, iteration, f"m{captured.frame.index}_idle_timeout"
+            )
+        last = (
+            f"the last one at {self._last_click:%Y-%m-%d %H:%M:%S}"
+            if self._last_click
+            else "none since the start"
+        )
+        logger.warning(
+            f"Stopping: no click for {self.config.idle_timeout:g} minutes "
+            f"({self.status.clicks_count} clicks in total, {last}). Either "
+            "everything is downloaded or something covers the button. "
+            "--idle-timeout changes the limit, 0 switches it off."
+        )
+        self.status.state = ScanState.IDLE
+        self.status.current_action = "Stopped: no click for too long"
+        self._update_status()
+
     def scan_loop(self, max_iterations: int | None = None) -> None:
         """
-        Main scanning loop.
+        Main scanning loop. Returns when stopped by the user or when no click
+        happened for ``config.idle_timeout`` minutes.
 
         Args:
             max_iterations: Optional maximum iterations (for testing)
@@ -383,6 +416,7 @@ class Scanner:
         web_clicked_at: float | None = None
         click_dialog_waits: int = 0
         iteration: int = 0
+        self._active_since = time.monotonic()
 
         try:
             while True:
@@ -462,6 +496,10 @@ class Scanner:
                         # Non-Vortex mode: reset immediately
                         vortex_found = False
                         web_clicked = False
+
+                if self._idle_timeout_reached():
+                    self._stop_idle(frames, iteration)
+                    break
 
                 # Wait before next iteration
                 time.sleep(self.config.click_delay)
