@@ -69,6 +69,7 @@ _TEMPLATES: tuple[tuple[ButtonType, str, str], ...] = (
     (ButtonType.WEBSITE, "WebsiteDownloadButtonNew.png", "new"),
     (ButtonType.WEBSITE, "WebsiteDownloadButton.png", "legacy"),
     (ButtonType.WABBAJACK, "WabbajackDownloadButton.png", "new"),
+    (ButtonType.STANDARD_DOWNLOAD, "StandardDownloadButton.png", "new"),
     (ButtonType.CLICK, "ClickHereButton.png", "legacy"),
     (ButtonType.UNDERSTOOD, "UnderstoodButton.png", "legacy"),
     (ButtonType.STAGING, "StagingButton.png", "legacy"),

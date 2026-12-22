@@ -23,6 +23,9 @@ They are listed in `../cases.json` with `meta.source == "real"`.
 | `website_live_100.png` | nexusmods.com in Chrome 158, 2026-12-22 | the "Slow download" / "Fast download" cards at 100 % | found |
 | `website_live_125.png` | same | the cards at 125 % | found |
 | `website_live_150.png` | same | the cards at 150 % | found |
+| `website_large_file_prompt_100.png` | same | the question the site asks for files over 500 MB ("Standard download" or "Resumable download"), at 100 % | found |
+| `website_large_file_prompt_125.png` | same | the question at 125 % | found |
+| `website_large_file_prompt_150.png` | same | the question at 150 % | found |
 | `issue23_old_vortex.png` | issue #23 | Vortex's older free-download dialog (orange "Download"), 1366x768 monitor at 100 % | found |
 | `issue23_go_premium.png` | issue #23 | Vortex's own "Go Premium" advert from the same screenshot | nothing may fire |
 | `issue13_new_vortex_dialog.png` | issue #13 | "Download mod" dialog at 100 %, debug box drawn through the button | known gap |
@@ -32,11 +35,13 @@ Every button marked "found" is found within 2 px of its centre.
 Each image is cropped to the Vortex dialog (or the advert), except the one
 whole frame, which shows a freshly installed Vortex on a CI runner: no
 desktop of a user, no account name. For every image the other button types
-must stay silent.
+must stay silent. One exception: behind the question for large files the site's
+dimmed "Slow download" is still in view at 100 and 150 % and is found there, so
+those cases say nothing about it. The app looks for "Standard download" first.
 
 ### The captures from a real PC
 
-`vortex_2.12.0_*` and `website_live_*` were taken on 2026-12-22 on a 2560x1440
+`vortex_2.12.0_*` and `website_*` were taken on 2026-12-22 on a 2560x1440
 Windows 11 PC, with a free Nexus account and real downloads. They are the only
 captures of the live website. In the Vortex ones the mod's picture, name and
 author are blanked. The expected point is the centre of the button's outline,

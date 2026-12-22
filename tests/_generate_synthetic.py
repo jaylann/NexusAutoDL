@@ -64,6 +64,7 @@ _TEMPLATE_ASSET: dict[ButtonType, str] = {
     ButtonType.CLICK: "ClickHereButton.png",
     ButtonType.UNDERSTOOD: "UnderstoodButton.png",
     ButtonType.STAGING: "StagingButton.png",
+    ButtonType.STANDARD_DOWNLOAD: "StandardDownloadButton.png",
 }
 
 # Older designs of the same buttons. The detector tries them alongside the new
