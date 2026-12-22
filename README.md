@@ -104,6 +104,11 @@ prompt belongs to the browser and NexusAutoDL does not click it, so a run stops
 there after the first mod. A cookie banner over the page has to be answered by
 hand too.
 
+When you add a collection, switch off *Install mods during collection
+downloads*. Some mods bring an installer with choices only you can make; its
+window covers the download dialog, and the run waits there until you answer.
+With the switch off, Vortex asks after everything is downloaded.
+
 Enable Vortex integration with Chrome:
 
 ```bash

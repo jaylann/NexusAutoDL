@@ -197,6 +197,11 @@ Record answers here as the spikes settle them:
       website click per mod, plus one Vortex click for the retry after the
       endorsement reminder). `run_e2e.py --flow vortex` itself was not used:
       the app was started by hand once Vortex asked for the first mod.
+- [x] Does it work on two monitors with different scaling? Yes, on issue #23's
+      layout (1920x1080 at 150 %, 1366x768 at 100 %, the second one from the
+      Virtual Display Driver) with that user's command: 3 mods, 6 clicks. Over
+      SSH `install_virtual_display_driver.ps1` fails at `Import-Certificate`
+      ("access denied"); adding the certificate through .NET's `X509Store` works.
 - [x] What stops a fresh browser profile? The cookie banner, Chrome's "Open
       Vortex?" prompt (tick *Always allow*) and, now and then, the site's
       "Endorsement reminder" over the download page. The app gets past the last
