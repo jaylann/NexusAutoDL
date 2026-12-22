@@ -64,6 +64,9 @@ _INCOMPLETE_SUFFIXES = (
     ".opdownload",
 )
 
+# Vortex downloads into "__vortex_tmp_<n>" and renames the file at the end.
+_INCOMPLETE_PREFIXES = ("__vortex",)
+
 # What the tester does before NexusAutoDL starts. A flow's ``prep`` in
 # targets.toml replaces the text.
 _DEFAULT_PREP: dict[str, str] = {
@@ -94,7 +97,12 @@ def load_targets(path: Path) -> dict[str, Any]:
 
 
 def _is_complete(path: Path) -> bool:
-    return path.is_file() and not path.name.lower().endswith(_INCOMPLETE_SUFFIXES)
+    name = path.name.lower()
+    return (
+        path.is_file()
+        and not name.startswith(_INCOMPLETE_PREFIXES)
+        and not name.endswith(_INCOMPLETE_SUFFIXES)
+    )
 
 
 def snapshot(folder: Path) -> set[str]:
