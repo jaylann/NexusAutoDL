@@ -175,8 +175,42 @@ def test_wabbajack_mode_clicks_and_resets_each_iteration(make_scanner) -> None:
 
     assert scanner.status.clicks_count == 2
     assert all(d.button_type == ButtonType.WABBAJACK for d in scanner.status.detections)
-    # WEBSITE is probed before WABBAJACK on every sweep.
-    assert stub.calls[0] == ButtonType.WEBSITE
+    # On every sweep: the prompt for large files, then WEBSITE, then WABBAJACK.
+    assert stub.calls[:3] == [
+        ButtonType.STANDARD_DOWNLOAD,
+        ButtonType.WEBSITE,
+        ButtonType.WABBAJACK,
+    ]
+
+
+def test_large_file_prompt_is_answered_before_the_button_behind_it(
+    make_scanner,
+) -> None:
+    # "Slow download" is still found, dimmed, behind the prompt. Clicking it
+    # only closes the prompt, and the app would go round in circles.
+    scanner, stub = make_scanner(vortex=False)
+    stub.responses[ButtonType.STANDARD_DOWNLOAD] = _detection(
+        ButtonType.STANDARD_DOWNLOAD
+    )
+    stub.responses[ButtonType.WEBSITE] = _detection(ButtonType.WEBSITE)
+
+    scanner.scan_loop(max_iterations=1)
+
+    assert [d.button_type for d in scanner.status.detections] == [
+        ButtonType.STANDARD_DOWNLOAD
+    ]
+    assert stub.calls == [ButtonType.STANDARD_DOWNLOAD]
+
+
+def test_vortex_mode_never_looks_for_the_large_file_prompt(make_scanner) -> None:
+    # The site does not ask on links that Vortex opened.
+    scanner, stub = make_scanner(vortex=True)
+    stub.responses[ButtonType.VORTEX] = _detection(ButtonType.VORTEX)
+
+    scanner.scan_loop(max_iterations=3)
+
+    assert ButtonType.WEBSITE in stub.calls
+    assert ButtonType.STANDARD_DOWNLOAD not in stub.calls
 
 
 def test_website_checked_before_wabbajack(make_scanner) -> None:

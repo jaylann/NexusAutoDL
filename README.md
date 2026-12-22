@@ -200,7 +200,9 @@ each mod's page in your normal browser and waits for the file.
 - Clicks "Slow download" on every page Wabbajack opens
 - Monitors the primary display
 - Leaves the browser tabs open
-- Does not get past the prompt the site shows for files over 500 MB (see #20)
+- Answers the question the site asks for files over 500 MB with *Standard
+  download*. *Resumable download* would save through a file dialog that
+  Wabbajack does not see
 
 **Best for:** Wabbajack modlist installations
 

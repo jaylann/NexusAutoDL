@@ -266,6 +266,15 @@ class Scanner:
         ]
 
         if not self.config.vortex:
+            # For files over 500 MB the site asks how to download, after the
+            # click on "Slow download". That button stays visible, dimmed,
+            # behind the question and is still found there; clicked again, it
+            # only closes the question. So look for the answer first. The other
+            # one, "Resumable download", saves through a file dialog Wabbajack
+            # does not see. Links Vortex opens never ask.
+            targets.insert(
+                0, (ButtonType.STANDARD_DOWNLOAD, '"Standard download" (large file)')
+            )
             targets.append((ButtonType.WABBAJACK, "Wabbajack download button"))
 
         for button_type, label in targets:
