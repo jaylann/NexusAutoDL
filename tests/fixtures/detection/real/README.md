@@ -27,7 +27,7 @@ They are listed in `../cases.json` with `meta.source == "real"`.
 | `issue13_new_vortex_dialog.png` | issue #13 | "Download mod" dialog at 100 %, debug box drawn through the button | known gap |
 | `issue13_new_vortex_crop.png` | issue #13 | the same from a second user, as posted (JPEG) | known gap |
 
-Every button marked "found" is found between 0.5 and 1.5 px from its centre.
+Every button marked "found" is found within 2 px of its centre.
 Each image is cropped to the Vortex dialog (or the advert), except the one
 whole frame, which shows a freshly installed Vortex on a CI runner: no
 desktop of a user, no account name. For every image the other button types
