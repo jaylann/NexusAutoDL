@@ -1,5 +1,5 @@
 # NexusAutoDL Dependencies
-# Compatible with Python 3.10+
+# Compatible with Python 3.9+
 # Use version ranges to avoid conflicts
 
 # Core dependencies

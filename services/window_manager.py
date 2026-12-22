@@ -6,34 +6,93 @@ from __future__ import annotations
 
 import subprocess
 import time
-from typing import Optional
 
 from models import BoundingBox, BrowserType, Monitor
-from utils.platform import IS_WINDOWS, user32, win32api, win32gui
+from services.geometry import MonitorFrame, VirtualDesktop
+from utils.dpi import ensure_dpi_awareness
 from utils.logger import get_logger
+from utils.platform import IS_WINDOWS, user32, win32api, win32con, win32gui
 
 logger = get_logger(__name__)
+
+# How long a freshly launched browser may take to show its window.
+BROWSER_WINDOW_TIMEOUT = 10.0
+
+# Vortex redraws itself for the scaling of the monitor it was moved to. A
+# button found before that is no longer there when the click arrives.
+WINDOW_SETTLE_SECONDS = 2.0
 
 
 class WindowManager:
     """Manages window positioning and browser launching."""
 
-    def __init__(self, monitors: list[Monitor]) -> None:
+    def __init__(self, desktop: VirtualDesktop) -> None:
         """
         Initialize window manager.
 
         Args:
-            monitors: List of available monitors
+            desktop: Monitor layout in physical virtual-desktop pixels
         """
         if not IS_WINDOWS:
             raise RuntimeError("WindowManager is only available on Windows hosts")
 
-        self.monitors: list[Monitor] = monitors
+        self.desktop = desktop
         logger.info("Window manager initialized")
+
+    def _place_window(self, handle: int, frame: MonitorFrame) -> None:
+        """Move a window onto a monitor and maximize it there."""
+        user32.ShowWindow(handle, 1)  # SW_SHOWNORMAL
+        # Size it to the monitor too, not only move it: SW_MAXIMIZE picks the
+        # monitor the window overlaps most, and a window that kept a size
+        # larger than the target can overlap a neighbour as much.
+        win32gui.SetWindowPos(
+            handle,
+            None,
+            frame.left,
+            frame.top,
+            frame.width,
+            frame.height,
+            win32con.SWP_NOZORDER,
+        )
+        user32.ShowWindow(handle, 3)  # SW_MAXIMIZE
+
+    def _raise_window(self, handle: int) -> None:
+        """Put a window above all others without giving it the keyboard focus.
+
+        Windows refuses SetForegroundWindow from a background process, and the
+        app only needs the window to be visible: making it topmost for a moment
+        reorders it without asking for the focus.
+        """
+        for position in (win32con.HWND_TOPMOST, win32con.HWND_NOTOPMOST):
+            win32gui.SetWindowPos(
+                handle,
+                position,
+                0,
+                0,
+                0,
+                0,
+                win32con.SWP_NOMOVE | win32con.SWP_NOSIZE | win32con.SWP_NOACTIVATE,
+            )
+
+    def raise_vortex(self) -> None:
+        """Bring Vortex in front of the browser when they may share a monitor.
+
+        With several monitors Vortex sits on its own one and stays visible.
+        On a shared one the browser covers the button the app looks for next.
+        """
+        vortex_handle: int = user32.FindWindowW(None, "Vortex")
+        if vortex_handle == 0:
+            return
+        try:
+            self._raise_window(vortex_handle)
+        # Windows refuses this for a window running as administrator. The scan
+        # goes on: the user can still bring Vortex to the front.
+        except Exception as exc:  # noqa: BLE001
+            logger.warning(f"Could not bring Vortex to the front: {exc}")
 
     def launch_browser(self, browser: BrowserType) -> None:
         """
-        Launch and position browser.
+        Launch and position browser on the primary monitor.
 
         Args:
             browser: Browser type to launch
@@ -56,33 +115,37 @@ class WindowManager:
 
         logger.info(f"Launching {browser.value}")
         subprocess.Popen(commands[browser], shell=True)
-        time.sleep(0.4)
 
+        # Wait for the window itself: one that opens after Vortex was raised
+        # would cover it again.
         window_name: str = window_names[browser]
+        deadline = time.monotonic() + BROWSER_WINDOW_TIMEOUT
+        time.sleep(0.4)
         h_browser: int = user32.FindWindowW(None, window_name)
+        while h_browser == 0 and time.monotonic() < deadline:
+            time.sleep(0.2)
+            h_browser = user32.FindWindowW(None, window_name)
 
         if h_browser == 0:
             logger.warning(f"Could not find {browser.value} window")
             return
 
-        if len(self.monitors) > 1:
-            primary: Monitor = self.monitors[0]
-            user32.ShowWindow(h_browser, 1)  # SW_SHOWNORMAL
-            win32gui.SetWindowPos(
-                h_browser,
-                None,
-                primary.x,
-                primary.y,
-                primary.width,
-                primary.height,
-                True,
-            )
-            user32.ShowWindow(h_browser, 3)  # SW_MAXIMIZE
+        if len(self.desktop.frames) > 1:
+            self._place_window(h_browser, self.desktop.primary)
 
         logger.info(f"{browser.value} positioned successfully")
 
-    def position_vortex(self) -> None:
-        """Position Vortex window on secondary monitor."""
+    def position_vortex(self, scanned: list[MonitorFrame] | None = None) -> None:
+        """Position Vortex on the first secondary monitor that is scanned.
+
+        Without one it stays where it is and is only brought to the front, so
+        that a browser on the same monitor does not cover it.
+
+        Args:
+            scanned: Monitors the app captures; all of them when None. With
+                --force-primary that is only the primary, and moving Vortex to
+                a secondary would put it where the app never looks.
+        """
         vortex_handle: int = user32.FindWindowW(None, "Vortex")
 
         if vortex_handle == 0:
@@ -91,25 +154,21 @@ class WindowManager:
 
         logger.info("Found Vortex window")
 
-        if len(self.monitors) > 1:
-            secondary: Monitor = self.monitors[1]
-            user32.ShowWindow(vortex_handle, 1)  # SW_SHOWNORMAL
-            win32gui.SetWindowPos(
-                vortex_handle,
-                None,
-                secondary.x,
-                secondary.y,
-                secondary.width,
-                secondary.height,
-                True,
+        secondaries = self.desktop.secondaries
+        targets = [f for f in secondaries if scanned is None or f in scanned]
+        if targets:
+            self._place_window(vortex_handle, targets[0])
+            time.sleep(WINDOW_SETTLE_SECONDS)
+            logger.info("Vortex positioned successfully")
+        else:
+            self._raise_window(vortex_handle)
+            logger.info(
+                "Vortex brought to the front: no secondary monitor is being scanned"
             )
-            user32.ShowWindow(vortex_handle, 3)  # SW_MAXIMIZE
-
-        logger.info("Vortex positioned successfully")
 
     def position_window_by_title(self, title_substr: str) -> None:
         """
-        Position window matching title substring.
+        Position window matching title substring on the primary monitor.
 
         Args:
             title_substr: Substring to match in window title
@@ -135,17 +194,12 @@ class WindowManager:
         window_title: str = win32gui.GetWindowText(handle)
         logger.info(f"Found window '{window_title}' matching '{title_substr}'")
 
-        if len(self.monitors) > 1:
-            primary = self.monitors[0]
-            user32.ShowWindow(handle, 1)
-            win32gui.SetWindowPos(
-                handle, None, primary.x, primary.y, primary.width, primary.height, True
-            )
-            user32.ShowWindow(handle, 3)
+        if len(self.desktop.frames) > 1:
+            self._place_window(handle, self.desktop.primary)
 
         logger.info(f"Window '{window_title}' positioned")
 
-    def get_vortex_bbox(self) -> Optional[BoundingBox]:
+    def get_vortex_bbox(self) -> BoundingBox | None:
         """
         Get Vortex window bounding box.
 
@@ -165,13 +219,45 @@ class WindowManager:
         return bbox
 
     @staticmethod
+    def scaled_monitors() -> list[str]:
+        """Monitors whose bounds Windows reports scaled to this process.
+
+        Compares each monitor's rect, as this process sees it, with the display
+        mode the monitor is really in. The two are equal once the process is
+        per-monitor DPI aware. They differ when Windows holds the process in
+        another mode, which a high-DPI compatibility override on python.exe
+        does and the process cannot undo.
+
+        Returns:
+            One description per affected monitor; empty when all agree
+        """
+        ensure_dpi_awareness()
+
+        problems: list[str] = []
+        for handle, _, rect in win32api.EnumDisplayMonitors(None, None):
+            device = win32api.GetMonitorInfo(handle)["Device"]
+            mode = win32api.EnumDisplaySettings(device, win32con.ENUM_CURRENT_SETTINGS)
+            reported = (rect[2] - rect[0], rect[3] - rect[1])
+            actual = (mode.PelsWidth, mode.PelsHeight)
+            if reported != actual:
+                problems.append(
+                    f"{device} is {actual[0]}x{actual[1]} but reported as "
+                    f"{reported[0]}x{reported[1]}"
+                )
+        return problems
+
+    @staticmethod
     def get_all_monitors() -> list[Monitor]:
         """
-        Get all available monitors.
+        Get all available monitors (physical pixels; primary first).
 
         Returns:
             List of Monitor objects
         """
+        # Must precede the EnumDisplayMonitors call: an unaware process gets
+        # DPI-virtualized (logical) bounds that disagree with captured pixels.
+        ensure_dpi_awareness()
+
         raw_monitors = win32api.EnumDisplayMonitors(None, None)
         monitors: list[Monitor] = []
 
@@ -179,6 +265,8 @@ class WindowManager:
             x, y, right, bottom = rect
             monitor = Monitor(x=x, y=y, width=right - x, height=bottom - y)
             monitors.append(monitor)
+
+        monitors.sort(key=lambda m: (m.x != 0 or m.y != 0, m.x, m.y))
 
         logger.info(f"Found {len(monitors)} monitors: {monitors}")
         return monitors
