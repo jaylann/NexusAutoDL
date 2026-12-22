@@ -55,7 +55,7 @@ def test_no_cross_template_negative_pairs_equivalent_types() -> None:
         if case.get("meta", {}).get("variant") != "cross_template":
             continue
         # image is named after the type it CONTAINS: <type>_100.png
-        contained = ButtonType(case["image"].split("/")[1].split("_")[0])
+        contained = ButtonType(case["image"].split("/")[1].rsplit("_", 1)[0])
         asserted_absent = ButtonType(case["button_type"])
         assert not gen._equivalent(contained, asserted_absent), case
 
