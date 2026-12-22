@@ -113,9 +113,12 @@ VERIFY_MIN_VISIBLE = 0.5
 # where the words overlap and scores well over the whole button; only the
 # other end gives it away. Each end is this share of the label's width, with a
 # few template pixels of margin so the first and last glyph are whole.
+# The threshold sits between the two groups measured on all test cases: "Slow
+# download" matched on an enlarged "Standard download" scores 0.62, the weakest
+# of 217 right matches 0.79 (a highlighted button on real Vortex 2.12.0).
 END_PATCH_FRACTION = 0.3
 END_PATCH_MARGIN = 4
-END_NCC_THRESHOLD = 0.5
+END_NCC_THRESHOLD = 0.7
 
 # What is written on the button, compared without its outline. The template
 # search matches shape first: another button of the same size and colour
