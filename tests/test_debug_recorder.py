@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 
 import numpy as np
+import pytest
 
 from models import ButtonType, DetectionResult
 from services.debug_recorder import DebugRecorder
@@ -86,3 +87,45 @@ def test_record_keeps_only_newest_100_recorder_frames(tmp_path: Path) -> None:
     assert (tmp_path / "frame_000999_newest.png").exists()
     assert all(path.exists() for path in unrelated)
     assert frame_directory.is_dir()
+
+
+@pytest.mark.parametrize(
+    "name", ["frame_0001.png", "frame_000001.png", "frame_holiday.png"]
+)
+def test_files_the_recorder_did_not_write_are_kept(tmp_path: Path, name: str) -> None:
+    foreign = tmp_path / name
+    foreign.write_bytes(b"not ours")
+    os.utime(foreign, (1, 1))  # the oldest file, so the first one to go
+
+    recorder = DebugRecorder(tmp_path, max_frames=1)
+    for iteration in (1, 2):
+        recorder.record(
+            np.zeros((300, 400, 3), np.uint8), _detection(), iteration, "m0_x"
+        )
+
+    assert foreign.read_bytes() == b"not ours"
+    assert len(list(tmp_path.glob("frame_*_m0_x.png"))) == 1
+
+
+def test_a_frame_that_vanishes_during_cleanup_does_not_end_the_scan(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    recorder = DebugRecorder(tmp_path, max_frames=1)
+    img = np.zeros((300, 400, 3), np.uint8)
+    recorder.record(img, _detection(), 1, "m0_x")
+    vanished = tmp_path / "frame_000001_m0_x.png"
+    real_stat = Path.stat
+
+    def stat(self: Path, **kwargs):
+        if self == vanished:
+            raise FileNotFoundError(self)
+        return real_stat(self, **kwargs)
+
+    # Still there when the folder is listed, gone when its age is read.
+    monkeypatch.setattr(Path, "is_file", lambda self: True)
+    monkeypatch.setattr(Path, "is_symlink", lambda self: False)
+    monkeypatch.setattr(Path, "stat", stat)
+
+    recorder.record(img, _detection(), 2, "m0_x")
+
+    assert "frame_000002_m0_x.png" in os.listdir(tmp_path)
