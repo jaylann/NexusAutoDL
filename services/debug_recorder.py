@@ -20,8 +20,13 @@ logger = get_logger(__name__)
 class DebugRecorder:
     """Writes annotated detection frames for troubleshooting."""
 
-    def __init__(self, output_dir: Path | None) -> None:
+    MAX_FRAMES = 100
+
+    def __init__(self, output_dir: Path | None, max_frames: int = MAX_FRAMES) -> None:
+        if max_frames < 1:
+            raise ValueError("max_frames must be at least 1")
         self.output_dir: Path | None = output_dir
+        self.max_frames = max_frames
         if self.output_dir:
             self.output_dir.mkdir(parents=True, exist_ok=True)
             logger.info(f"Debug frames will be saved to {self.output_dir}")
@@ -41,11 +46,36 @@ class DebugRecorder:
         self._draw_detection_box(annotated, detection, label)
         filename: str = f"frame_{iteration:06d}_{label}.png"
         output_path: Path = self.output_dir / filename
-        cv2.imwrite(
+        written = cv2.imwrite(
             str(output_path),
             cv2.cvtColor(annotated, cv2.COLOR_RGB2BGR),
         )
+        if not written:
+            logger.warning(f"Could not write debug frame to {output_path}")
+            return
         logger.debug(f"Wrote debug frame to {output_path}")
+        self._prune_old_frames()
+
+    def _prune_old_frames(self) -> None:
+        """Keep only the newest recorder-owned ``frame_*.png`` files."""
+        if not self.output_dir:
+            return
+
+        frames = [
+            path
+            for path in self.output_dir.glob("frame_*.png")
+            if path.is_file() and not path.is_symlink()
+        ]
+        frames.sort(key=lambda path: (path.stat().st_mtime, path.name))
+        excess = len(frames) - self.max_frames
+        if excess <= 0:
+            return
+
+        for path in frames[:excess]:
+            try:
+                path.unlink()
+            except OSError as exc:
+                logger.warning(f"Could not delete old debug frame {path}: {exc}")
 
     def _draw_detection_box(
         self,
