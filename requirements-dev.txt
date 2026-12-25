@@ -2,6 +2,6 @@
 # Runtime deps stay in requirements.txt; install both for the test suite:
 #   pip install -r requirements.txt -r requirements-dev.txt
 
-pytest>=8.0.0,<9.0.0
+pytest>=8.0.0,<10.0.0
 # Exact pin: new ruff releases can change the default rule set (see ruff.toml).
-ruff==0.17.5
+ruff==0.17.8
